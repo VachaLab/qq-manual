@@ -31,6 +31,8 @@ Without the `--force` flag, it will only attempt to terminate jobs that are queu
 #### Options
 - `-d`, `--dir` — One or more directories to search for qq jobs in. Supports globs.
 
+- `-r`, `--recursive` — Also search all subdirectories of the given directories (or of the current directory), except those inside a qq job's directory. See [Searching subdirectories](../job_collections.md#searching-subdirectories).
+
 - `-a`, `--all` — Terminate all your unfinished jobs.
  
 - `-s`, `--server` — Terminate jobs on the specified batch server. If not specified, the current server is used. Only used with `--all`.

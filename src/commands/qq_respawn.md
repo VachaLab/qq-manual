@@ -38,6 +38,7 @@ If no `JOB_ID` and no directory are provided, `qq respawn` searches for qq jobs 
 #### Options
 
 - `-d`, `--dir` — One or more directories to search for qq jobs in. Supports globs.
+- `-r`, `--recursive` — Also search all subdirectories of the given directories (or of the current directory), except those inside a qq job's directory. See [Searching subdirectories](../job_collections.md#searching-subdirectories).
 - `--force-continue` — If the archive of a loop job already contains files for the next cycle, continue with the next cycle without asking.
 - `--force-rerun` — If the archive of a loop job already contains files for the next cycle, rerun the failed cycle without asking.
 

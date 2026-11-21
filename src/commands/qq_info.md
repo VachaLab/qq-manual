@@ -27,6 +27,8 @@ If no `JOB_ID` and no directory are provided, `qq info` searches for qq jobs in 
 #### Options
 
 - `-d`, `--dir` — One or more directories to search for qq jobs in. Supports globs.
+
+- `-r`, `--recursive` — Also search all subdirectories of the given directories (or of the current directory), except those inside a qq job's directory. See [Searching subdirectories](../job_collections.md#searching-subdirectories).
  
 - `-a`, `--all` — Print info for all your unfinished jobs.
  

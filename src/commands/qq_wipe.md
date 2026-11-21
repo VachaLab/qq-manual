@@ -28,6 +28,8 @@ Without the `--force` flag, it will only attempt to delete working directories o
 
 - `-d`, `--dir` — One or more directories to search for qq jobs in. Supports globs.
 
+- `-r`, `--recursive` — Also search all subdirectories of the given directories (or of the current directory), except those inside a qq job's directory. See [Searching subdirectories](../job_collections.md#searching-subdirectories).
+
 - `-y`, `--yes` — Delete the working directory without confirmation.
 
 - `--force` — Delete the working directory of the job forcibly, ignoring its current state and without confirmation.

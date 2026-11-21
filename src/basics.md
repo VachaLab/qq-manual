@@ -68,6 +68,20 @@ Once the job finishes, the resulting Gromacs output files will be transferred fr
 
 If your job failed (crashed) or was killed, only the [qq runtime files](runtime_files.md) are [by default](transfer_modes.md) transferred to the input directory to ensure it remains in a consistent state. In these cases, the working directory on the compute node is preserved, allowing you to inspect the job files directly using [`qq go`](commands/qq_go.md) or to copy them back to the input directory using [`qq sync`](commands/qq_sync.md). On some systems, you may also want to explicitly delete the working directory afterward — to do this, use [`qq wipe`](commands/qq_wipe.md). If you want to try running the failed/killed job again with the same parameters, respawn it using [`qq respawn`](commands/qq_respawn.md).
 
+# Basic rules of qq
+
+qq makes a few assumptions about how you organize and manage your jobs. Following these rules keeps your jobs and directories in a consistent state.
+
+1. **One job per directory.** Each qq job is identified by the [runtime files](runtime_files.md) in its input directory, so every job needs its own directory. qq refuses to submit a job from a directory that already contains runtime files of another job. Even an analysis of a finished simulation should get its own directory (see [Submitting the next job](job_types/standard_job.md#submitting-the-next-job)).
+
+2. **Do not nest jobs.** Do not create a job directory inside the directory of another job. The entire input directory is copied to the working directory, so the nested job and all of its data would be copied along.
+
+3. **Keep input directories small.** The whole input directory is copied to the compute node when the job starts and back when it finishes. Keep large data the job does not need elsewhere, or leave it out with the `--exclude` option of [`qq submit`](commands/qq_submit.md). Loop jobs keep their outputs in the [archive](job_types/loop_job.md#archive-directory), which is not copied. To avoid copying altogether, submit with `--work-dir input_dir` to run the job directly in its input directory (see [Working directory](resources/work_dir.md)). This can be much slower for I/O-heavy jobs.
+
+4. **Do not modify the input directory of a running job.** When the job finishes, its files are copied back to the input directory and replace any files with the same names. Changes you make in the meantime may be overwritten.
+
+5. **Leave the runtime files alone.** Do not edit, move, or delete the `.qqinfo`, `.qqout`, `.out`, and `.err` files of a job manually. To remove them, use [`qq clear`](commands/qq_clear.md), which never deletes the runtime files of active or successfully finished jobs.
+
 ---
 
 ## Run scripts

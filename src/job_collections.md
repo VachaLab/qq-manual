@@ -65,3 +65,27 @@ qq clear -d job*
 > `qq clear` will not remove runtime files for active or successfully finished jobs. You can therefore also safely use it on the entire job collection.
 
 Commands [`qq go`](commands/qq_go.md), [`qq sync`](commands/qq_sync.md), and [`qq wipe`](commands/qq_wipe.md) work the same way and are documented in their respective sections.
+
+## Searching subdirectories
+
+Glob patterns work well when all jobs of a collection are at the same depth in the filesystem. If your jobs are nested at different depths, for example `membrane/replica1` and `membrane/peptide/replica1`, use the `-r`/`--recursive` option instead. With this option, the command searches the given directories and all of their subdirectories for qq jobs. If you do not specify a directory it searches the current directory and its subdirectories.
+
+Check the status of all jobs below the current directory:
+
+```bash
+qq info -r --brief
+```
+
+Respawn all failed or killed jobs in the `simulations` directory and its subdirectories:
+
+```bash
+qq respawn -d simulations -r
+```
+
+> [!IMPORTANT]
+> **Subdirectories of a directory containing a qq job are not searched.** Nesting qq jobs inside each other is strongly discouraged, and skipping these subdirectories also prevents qq from reading the archived info files of loop jobs as if they were separate jobs.
+
+The `-r` option is supported by [`qq clear`](commands/qq_clear.md), [`qq go`](commands/qq_go.md), [`qq info`](commands/qq_info.md), [`qq kill`](commands/qq_kill.md), [`qq respawn`](commands/qq_respawn.md), [`qq sync`](commands/qq_sync.md), and [`qq wipe`](commands/qq_wipe.md).
+
+> [!CAUTION]
+> Be careful when combining `-r` with `qq kill -y`. This command then kills every job found below the given directory without asking!

@@ -25,6 +25,8 @@ qq clear [OPTIONS]
 
 - `-d`, `--dir` — One or more directories from which to clear qq runtime files. Supports globs.
 
+- `-r`, `--recursive` — Also clear all subdirectories of the given directories (or of the current directory), except those inside a qq job's directory. See [Searching subdirectories](../job_collections.md#searching-subdirectories).
+
 - `--force` — Force deletion of all qq runtime files, even if they belong to active or successfully completed jobs.
 
 ### Examples
