@@ -68,7 +68,7 @@ Once the job finishes, the resulting Gromacs output files will be transferred fr
 
 If your job failed (crashed) or was killed, only the [qq runtime files](runtime_files.md) are [by default](transfer_modes.md) transferred to the input directory to ensure it remains in a consistent state. In these cases, the working directory on the compute node is preserved, allowing you to inspect the job files directly using [`qq go`](commands/qq_go.md) or to copy them back to the input directory using [`qq sync`](commands/qq_sync.md). On some systems, you may also want to explicitly delete the working directory afterward — to do this, use [`qq wipe`](commands/qq_wipe.md). If you want to try running the failed/killed job again with the same parameters, respawn it using [`qq respawn`](commands/qq_respawn.md).
 
-# Basic rules of qq
+## Basic rules of qq
 
 qq makes a few assumptions about how you organize and manage your jobs. Following these rules keeps your jobs and directories in a consistent state.
 
