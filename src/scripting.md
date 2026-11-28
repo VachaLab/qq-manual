@@ -25,6 +25,8 @@ uv add git+https://github.com/VachaLab/qq.git --tag v0.14.0 --script [YOUR_SCRIP
 Then import qq classes and utilities in your Python code:
 
 ```python
+from pathlib import Path
+
 from qq_lib.info import Informer
 from qq_lib.kill import Killer
 ```
@@ -32,7 +34,7 @@ from qq_lib.kill import Killer
 And use them:
 
 ```python
-informer = Informer.from_file("my_job.qqinfo")
+informer = Informer.from_file(Path("my_job.qqinfo"))
 print(informer.get_real_state())
 
 killer = Killer.from_informer(informer)
