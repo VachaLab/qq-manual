@@ -6,7 +6,7 @@ But what if some files in the input directory should not be copied to the workin
 
 ## Submission option `exclude`
 
-With this option you select any number of files or directories in the input directory that should not be transferred to the working directory. Items in the list are separated by colons, commas, or spaces. Paths must be either absolute or relative to the input directory. Glob patterns are allowed, but note that they are evaluated at submission time.
+With this option you select any number of files or directories in the input directory that should not be transferred to the working directory. Items in the list are separated by colons, commas, or spaces. Paths must be either absolute or relative to the input directory. Glob patterns are allowed.
 
 ```bash
 qq submit -q default (...) --exclude file1.txt,file2.txt
@@ -14,8 +14,8 @@ qq submit -q default (...) --exclude file1.txt,file2.txt
 
 While exclude forbids transfer to the working directory, if your executed script creates a file matching the excluded name, it is transferred back to the input directory. If your script creates a directory, it will be merged with the same directory in the input directory.
 
-> [!IMPORTANT]
-> Glob patterns are expanded when the job is submitted, not when it runs. For a loop job, they are expanded once at the original submission and the resulting list of files is reused in every cycle, so files created later will not be picked up.
+> [!NOTE]
+> Since qq v0.15, glob patterns are expanded every time they are used, not when the job is submitted, so they also match files that were created after the submission.
 
 ## Submission option `include`
 
@@ -25,7 +25,7 @@ With this option you select any number of files or directories outside the input
 qq submit -q default (...) --include ../shared/*.itp
 ```
 
-Included files are **not** transferred back after the script finishes, so this option is meant for read-only files. If you need to modify them, copy them into the input directory before submission.
+Included files are **not** transferred back after the script finishes, so this option is meant for read-only files. If you need to modify them, copy them into the input directory before submission. Only the files that were actually copied to the working directory when the job started count as included.
 
 This also gives you a way to stop specific files in the input directory from being copied back. If you explicitly include a file that will be created in the working directory, it will not be transferred back from the working directory, so any changes the script makes to it are discarded. That may be occasionally useful.
 
