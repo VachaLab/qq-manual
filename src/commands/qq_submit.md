@@ -52,6 +52,8 @@ When the job is successfully submitted, `qq submit` creates a `.qqinfo` file for
 
 `--account` `TEXT` — Account to use for the job. Required only in environments with accounting (e.g., IT4Innovations).
 
+`-n`, `--name` `TEXT` — Name of the job. Defaults to the script name. Letters, digits, underscores, and dashes only. For loop jobs, the cycle number is appended. Read more about job names [here](#job-name).
+
 `--job-type` `TEXT` — Type of the job. Defaults to **standard**. Available types: 'standard', 'loop', 'continuous'. Read more about job types [here](../job_types/job_types.md).
 
 `--exclude` `TEXT` — Colon-, comma-, or space-separated list of files or directories that should **not** be copied to the working directory. Paths to files and directories to exclude must be absolute or relative to the input directory. You can use glob patterns to match multiple files or directories. Excluded files and directories that the job creates in the working directory **will** be copied back to the input directory (directories will be merged, files replaced). Read more about file transfers [here](../transfer_selections.md#submission-option-exclude).
@@ -156,6 +158,10 @@ metamodule add ...
 
 Command-line options **always take precedence** over options defined in the script body.
 
+### Job name
+
+By default, a job is named after the submitted script. Use `-n`/`--name` (or `# qq name <name>`) to choose a different name. The name is also used for the job's [runtime files](../runtime_files.md), so `--name equil` produces `equil.qqinfo`, `equil.out`, and so on. Cycles of a loop job get the cycle number appended (`equil+0001`). If you extend a loop or continuous job, submit it with the same name.
+
 ### Submitting multiple jobs
 
 You can submit multiple jobs by providing multiple script paths to `qq submit`. The command line options will apply to all submitted scripts, but each script can also define its own qq directives. Note however that command line options override options defined in the script body.
@@ -177,6 +183,14 @@ qq submit run_script.sh
 ```
 
 Submits the script `run_script.sh`, taking all submission options from the script itself or from queue/server defaults.
+
+---
+
+```bash
+qq submit run_script.sh -n equil
+```
+
+Submits the script `run_script.sh` as a job named `equil`. The runtime files of the job are named `equil.qqinfo`, `equil.out`, `equil.err`, and `equil.qqout`.
 
 ---
 
