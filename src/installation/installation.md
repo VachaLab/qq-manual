@@ -4,7 +4,7 @@ qq is installed with a single command that downloads a pre-built version of qq a
 
 ## What the installer does
 
-The installer places qq into the `.qq` directory in your home directory and adds a short block marked `This block is managed by qq` to the top of your `.bashrc` and `.profile` (creating them if needed), and of your `.bash_profile` or `.bash_login` if you have them. qq is then available in your terminal, in commands run over SSH, and in your jobs. If you use zsh or fish, see [Using other shells](other_shells.md).
+The installer places qq into the `.qq` directory in your home directory and adds a short block marked `This block is managed by qq` to the top of your `.bashrc` and `.profile` (creating them if needed), and of your `.bash_profile` or `.bash_login` if you have them. qq is then available in your terminal, in commands run over SSH, and in your jobs. If you use zsh or fish, see [Using other shells](other_shells.md). To also install the experimental qq scripts, see [Installing the qq scripts](scripts.md).
 
 The installer then checks that qq works in every home directory and prints a summary. If a check fails, please [report the issue](https://github.com/VachaLab/qq/issues) with the installer's output. Home directories that are currently unavailable are skipped with a warning; rerun the installer later to set them up.
 
