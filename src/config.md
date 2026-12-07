@@ -450,6 +450,8 @@ jobs_scontrol_nthreads = 8
 [slurm_it4i_options]
 # Number of attempts when preparing a working directory on scratch.
 scratch_dir_attempts = 3
+# Directory containing the scratch directories of all projects.
+scratch_root = "/scratch/project"
 
 
 ##############################################
@@ -458,6 +460,8 @@ scratch_dir_attempts = 3
 [slurm_lumi_options]
 # Number of attempts when preparing a working directory on scratch.
 scratch_dir_attempts = 3
+# Directory containing the scratch and flash storages.
+scratch_root = "/"
 
 ##############################################
 # Options associated with transferring and archiving files.
