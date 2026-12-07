@@ -164,7 +164,7 @@ By default, a job is named after the submitted script. Use `-n`/`--name` (or `# 
 
 ### Submitting multiple jobs
 
-You can submit multiple jobs by providing multiple script paths to `qq submit`. The command line options will apply to all submitted scripts, but each script can also define its own qq directives. Note however that command line options override options defined in the script body.
+You can submit multiple jobs by providing multiple script paths to `qq submit`. The command line options will apply to all submitted scripts, but each script can also define its own qq directives. Note however that command line options override options defined in the script body. Each submitted script must be in its own directory and none of these directories may be inside another one. Otherwise, no job is submitted.
 
 Submission of multiple jobs is parallelized and consequently much faster than submitting them one by one. Note however, that the order of the jobs is not guaranteed to be preserved, i.e. a script which you provide later in the list of scripts may be submitted _before_ a script which you provided earlier.
 
