@@ -16,7 +16,7 @@ The recommended way to use `qq_lib` is with the [uv package manager](https://doc
 # dependencies = ["qq"]
 #
 # [tool.uv.sources]
-# qq = { git = "https://github.com/VachaLab/qq.git", tag = "v0.15.0" }
+# qq = { git = "https://github.com/VachaLab/qq.git", tag = "v0.15.1" }
 # ///
 ```
 
@@ -25,7 +25,7 @@ Use the tag of the qq version you have installed, which you can find out with `q
 If your script is part of a larger project, add `qq_lib` to the project instead:
 
 ```bash
-uv add git+https://github.com/VachaLab/qq.git --tag v0.15.0
+uv add git+https://github.com/VachaLab/qq.git --tag v0.15.1
 ```
 
 > [!NOTE]

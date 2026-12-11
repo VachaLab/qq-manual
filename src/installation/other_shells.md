@@ -28,4 +28,4 @@ For fish, the installer creates the file `.config/fish/conf.d/qq.fish` in your h
 
 ## Other shells
 
-Other shells are not supported by the installers. To use qq in another shell, add the directory `.qq/qq` in your home directory to your `PATH`. On Metacentrum, qq is installed in your home directory on `brno12-cerit`, so add `/storage/brno12-cerit/home/YOUR_USERNAME/.qq/qq` instead. The `qq cd` command and tab completion will not work in such a shell.
+Other shells are not supported by the installers. To use qq in another shell, add the directory `.qq/current` in your home directory to your `PATH`. On Metacentrum, qq is installed in your home directory on `brno12-cerit`, so add `/storage/brno12-cerit/home/YOUR_USERNAME/.qq/current` instead. The `qq cd` command and tab completion will not work in such a shell.

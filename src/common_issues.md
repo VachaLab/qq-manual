@@ -51,7 +51,7 @@ The simplest solution is to do the following:
 
 1. Connect to the node where your job was being executed.
 
-2. Delete the directory where qq is installed (`rm -rf ${HOME}/.qq/qq`). On Metacentrum, qq is installed only in your home directory on `brno12-cerit`, so delete `/storage/brno12-cerit/home/${USER}/.qq/qq` and also the copy of qq on the local scratch of the node (`rm -rf /scratch/${USER}/qq`).
+2. Delete the directory where qq is installed. Each version of qq is installed into its own directory `${HOME}/.qq/versions/VERSION`, and the link `${HOME}/.qq/current` points to the version that is used. Delete the directory the link points to with `rm -rf "$(readlink -f ${HOME}/.qq/current)"`. On Metacentrum, qq is installed only in your home directory on `brno12-cerit`, so run `rm -rf "$(readlink -f /storage/brno12-cerit/home/${USER}/.qq/current)"` instead, and also delete the copy of qq on the local scratch of the node (`rm -rf /scratch/${USER}/.qq/versions/VERSION`, where `VERSION` is the name of the directory you have just deleted).
 
 3. Back on your desktop, rerun the installation command for the cluster.
 
