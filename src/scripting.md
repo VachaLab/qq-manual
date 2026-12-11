@@ -1,226 +1,131 @@
-# Using qq in Python & qq scripts
+# Writing your own qq scripts
 
 > [!TIP]
 > Looking for how to run Python scripts as qq jobs instead? See [this section of the manual](interpreters.md).
 
-qq is built on top of `qq_lib`, a Python library that exposes core qq functionality programmatically. You can install `qq_lib` to integrate qq workflows directly into your Python scripts.
+qq is built on top of `qq_lib`, a Python library that exposes core qq functionality programmatically. You can use it to write your own scripts that do what the qq commands alone cannot, such as submitting many related jobs at once or waiting until a set of jobs has completed. The [official qq scripts](qq_scripts.md) are written in the same way.
 
-The recommended way to use `qq_lib` is to use the [uv package manager](https://docs.astral.sh/uv/getting-started/installation/).
+## Getting qq_lib
 
-To add `qq_lib` to your project:
+The recommended way to use `qq_lib` is with the [uv package manager](https://docs.astral.sh/uv/getting-started/installation/). The simplest option is a single-file script that lists `qq_lib` in its header. uv then installs `qq_lib` automatically when you run the script, so you only need to make the script executable (`chmod u+x SCRIPT`) and run it (`./SCRIPT`). Start every script with this header:
 
-```bash
-uv add git+https://github.com/VachaLab/qq.git --tag v0.14.0
+```python
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.15"
+# dependencies = ["qq"]
+#
+# [tool.uv.sources]
+# qq = { git = "https://github.com/VachaLab/qq.git", tag = "v0.15.0" }
+# ///
 ```
 
-Alternatively, you can add it directly to a specific script:
+Use the tag of the qq version you have installed, which you can find out with `qq --version`. qq itself still has to be installed on the cluster, since your jobs are run by it.
+
+If your script is part of a larger project, add `qq_lib` to the project instead:
 
 ```bash
-uv add git+https://github.com/VachaLab/qq.git --tag v0.14.0 --script [YOUR_SCRIPT].py
+uv add git+https://github.com/VachaLab/qq.git --tag v0.15.0
 ```
 
 > [!NOTE]
 > Be aware that `qq_lib` requires Python 3.15 or higher.
 
-Then import qq classes and utilities in your Python code:
+## Example: showing the states of jobs
+
+This script prints the state of the newest qq job in each directory you give it. A directory may contain several qq jobs (for example, a loop job between two cycles), so the script uses the newest one.
 
 ```python
+"""Print the state of the newest qq job in each of the given directories."""
+
+import sys
 from pathlib import Path
 
+from qq_lib.core.common import get_info_files
 from qq_lib.info import Informer
-from qq_lib.kill import Killer
+
+for directory in map(Path, sys.argv[1:]):
+    info_files = get_info_files(directory)
+    if not info_files:
+        print(f"{directory}: no qq job")
+        continue
+
+    # the files are sorted by age, so the last one belongs to the newest job
+    informer = Informer.from_file(info_files[-1])
+    print(f"{directory}: {informer.get_real_state()}")
 ```
 
-And use them:
+```bash
+$ ./job-states T*
+T300: running
+T310: running
+T320: queued
+T330: queued
+```
+
+## Example: submitting a series of jobs
+
+This script submits the same job at four temperatures. For each temperature, it creates a directory, copies the script `job.sh` from the current directory into it, writes the temperature into the file `temperature.txt`, which `job.sh` reads, and submits the job. (This is of course a very simplified example.) The options of the submission have the same names as the options of [`qq submit`](commands/qq_submit.md), and the options written in `job.sh` are used as well.
 
 ```python
-informer = Informer.from_file(Path("my_job.qqinfo"))
-print(informer.get_real_state())
+"""Submit the script job.sh once for each temperature, each job in its own directory."""
 
-killer = Killer.from_informer(informer)
-killer.kill()
+import shutil
+from pathlib import Path
+
+from qq_lib.submit import SubmitterFactory
+
+for temperature in [300, 310, 320, 330]:
+    directory = Path(f"T{temperature}")
+    directory.mkdir()
+    shutil.copy("job.sh", directory)
+    (directory / "temperature.txt").write_text(f"{temperature}\n")
+
+    # options are named like the options of qq submit
+    script = (directory / "job.sh")
+    submitter = SubmitterFactory(script, name=f"T{temperature}")
+    job_id = submitter.make_submitter().submit()
+    print(f"{directory}: submitted job {job_id}")
 ```
 
-See the [Python API documentation](https://qq.readthedocs.io/en/stable/qq_lib.html) for details on available modules, classes, and functions.
+## Example: waiting for jobs to complete
 
-## Official qq scripts
+This script checks the newest job in each directory you give it once a minute and returns when all of them have completed. It then prints their states and exits with an error if any of the jobs did not finish successfully. You can use it to run an analysis only after all your jobs have finished, for example `./wait-for T* && ./analyze.sh`.
 
-qq offers several official helper scripts built on top of `qq_lib`. These tools automate common workflows but are not part of core qq functionality. You can find them in the [qq GitHub repository](https://github.com/VachaLab/qq/tree/main/scripts/qq_scripts).
+```python
+"""
+Wait until the newest qq jobs in the given directories have completed.
+Exit with 1 if any of the jobs did not finish successfully.
+"""
 
-To use them, the recommended approach is to use the [uv package manager](https://docs.astral.sh/uv/getting-started/installation/). If you have `uv` installed, download the script, make it executable (`chmod u+x SCRIPT`), and run it (`./SCRIPT`). If you use the scripts frequently, consider adding their directory to your `PATH`.
+import sys
+import time
+from pathlib import Path
 
-> [!NOTE]
-> The official qq scripts serve several purposes. One purpose is testing new features before they are added to qq itself. Some of the scripts may therefore eventually become part of core qq in some form or other, as happened with [job collections](job_collections.md). Another purpose is extending qq for specific applications, such as `gmx-eta` for Gromacs. These scripts will never become part of core qq, since qq aims to be as general as possible and not tied to any particular software. A third purpose is showing how to use `qq_lib` in your own Python scripts.
+from qq_lib.core.common import get_info_files
+from qq_lib.info import Informer
+from qq_lib.properties.states import RealState
 
-> [!CAUTION]
-> qq scripts are largely untested, completely unstable, and unversioned. Their functionality can change at any time without any warning or notice.
+COMPLETED = {RealState.FINISHED, RealState.FAILED, RealState.KILLED}
 
-## [gmx-eta](https://github.com/VachaLab/qq/tree/main/scripts/qq_scripts/gmx-eta)
+directories = [Path(d) for d in sys.argv[1:]]
+while True:
+    states = {
+        d: Informer.from_file(get_info_files(d)[-1]).get_real_state()
+        for d in directories
+    }
 
-`gmx-eta` estimates the remaining runtime of a Gromacs simulation. Run it in a directory containing a qq job, supply job ID(s), or use the `--all` flag.
+    if all(state in COMPLETED for state in states.values()):
+        break
 
-> [!IMPORTANT]
-> `gmx-eta` requires that your Gromacs `mdrun` command is executed with the `-v` flag.
+    time.sleep(60)
 
-### Usage
+for directory, state in states.items():
+    print(f"{directory}: {state}")
 
-```bash
-usage: gmx-eta [-h] [--all] [job_id ...]
-
-Get the estimated time of a Gromacs simulation finishing.
-
-positional arguments:
-  job_id      Job ID(s). Optional. If not provided, ETA is obtained for the newest job submitted from the current directory.
-
-options:
-  -h, --help  show this help message and exit
-  --all, -a   Show ETA for all jobs.
+sys.exit(0 if all(s == RealState.FINISHED for s in states.values()) else 1)
 ```
 
-### Examples
+## Going further
 
-Using a single job ID:
-
-```bash
-$ gmx-eta 12345
-[12345] gromacs_job: Simulation will finish in 06:41:07.
-```
-
-Using multiple job IDs:
-
-```bash
-$ gmx-eta 12345 12356
-[12345] gromacs_job: Simulation will finish in 06:41:07.
-[12356] gromacs_job: Simulation will finish in 05:23:57.
-```
-
-Using the `--all` flag:
-
-```bash
-$ gmx-eta --all
-[12345] gromacs_job: Simulation will finish in 06:41:07.
-[12356] gromacs_job: Simulation will finish in 05:23:57.
-[12444] gromacs_job_new: Simulation will finish in 08:45:12.
-[12458] gromacs_job_new: Simulation will finish in 11:33:01.
-```
-
-Without arguments inside an input directory of a job:
-
-```bash
-$ gmx-eta
-[12444] gromacs_job_new: Simulation will finish in 08:45:12.
-```
-
----
-
-## [loop-eta](https://github.com/VachaLab/qq/tree/main/scripts/qq_scripts/loop-eta)
-
-`loop-eta` estimates when a qq loop job will finish. Run it in a directory containing a loop job, or supply one or more directories.
-
-For each job, `loop-eta` shows the current cycle, the median queue wait and run time per cycle, the remaining time, and the estimated completion time. The estimate assumes that each remaining cycle waits and runs for the median time. Cycles that ran much longer than the median are listed separately, together with the node they ran on.
-
-> [!IMPORTANT]
-> `loop-eta` can only estimate the completion time after at least one cycle of the loop job has finished successfully.
->
-> `loop-eta` is not usable if your script can end the loop job early using [`QQ_NO_RESUBMIT`](job_types/loop_job.md#forcing-qq-not-to-resubmit). The estimate assumes that the job runs through all cycles up to the last one.
-
-### Usage
-
-```bash
-Usage: loop-eta [OPTIONS] [DIRECTORIES]...
-
-  Show timing statistics and estimated completion times of qq loop jobs in the
-  specified directories. If no directory is specified, the current directory
-  is used.
-
-Options:
-  --last INTEGER RANGE       Use only the last N finished cycles of each job.
-                             By default, all finished cycles are used.  [x>=1]
-  --slow-factor FLOAT RANGE  Report finished cycles whose run time exceeds the
-                             median run time by this factor.  [default: 1.5;
-                             x>=1.0]
-  -h, --help                 Show this message and exit.
-```
-
----
-
-## [resource-usage](https://github.com/VachaLab/qq/tree/main/scripts/qq_scripts/resource-usage)
-
-`resource-usage` calculates the computational resources used by a collection of qq jobs and writes them into a CSV file. Run it in a directory containing qq jobs, or supply one or more directories.
-
-The CSV file contains one row per directory and a final row with the totals. For each directory, it lists the number of jobs, the total run time, and the CPU-hours, GPU-hours, and node-hours used. For loop jobs, all cycles stored in the archive are included.
-
-> [!IMPORTANT]
-> `resource-usage` only counts jobs that have completed. Queued and running jobs are ignored. Failed attempts of respawned jobs are not counted, since respawning removes their records. For continuous jobs, only the last cycle is counted. The time spent copying input files to the working directory is not included, so the numbers are slightly lower than those reported by the batch system.
-
-### Usage
-
-```bash
-Usage: resource-usage [OPTIONS] [DIRECTORIES]...
-
-  Write the resources used by qq jobs in the specified directories into a CSV
-  file. If no directory is specified, the current directory is used.
-
-Options:
-  -o, --output FILE  Path to the output CSV file. An existing file is
-                     overwritten.  [default: resources.csv]
-  -h, --help         Show this message and exit.
-```
-
----
-
-## [low-cpu-check](https://github.com/VachaLab/qq/tree/main/scripts/qq_scripts/low-cpu-check)
-
-`low-cpu-check` reports your running qq jobs with low CPU utilization. It is meant to be run periodically as a cron job. It prints nothing unless it finds such a job, so cron only sends you an e-mail when something needs your attention.
-
-A job is only checked after it has been running for a grace period (20 minutes by default), since CPU utilization takes some time to rise after a job starts. Each job is reported at most once every 6 hours by default. The times of the last reports are stored in `~/.local/state/qq/low_cpu_check.json`.
-
-> [!IMPORTANT]
-> `low-cpu-check` only works on PBS, because Slurm does not report CPU utilization.
-
-### Usage
-
-```bash
-Usage: low-cpu-check [OPTIONS]
-
-  Report running qq jobs with low CPU utilization. Prints nothing if all jobs
-  are fine. Only works on PBS.
-
-Options:
-  -s, --server TEXT               Batch server to collect jobs from. Can be
-                                  specified multiple times. Shortcuts such as
-                                  'meta' are supported. If not specified, the
-                                  current server is used.
-  -t, --threshold INTEGER RANGE   CPU utilization in percent below which a job
-                                  is reported.  [default: 50; 1<=x<=100]
-  -g, --grace INTEGER RANGE       Minutes after the start of a job during
-                                  which its CPU utilization is not checked.
-                                  [default: 20; x>=0]
-  -r, --repeat-after INTEGER RANGE
-                                  Hours before a job that still has low CPU
-                                  utilization is reported again.  [default: 6;
-                                  x>=0]
-  --state-file FILE               File storing when each job was last
-                                  reported.  [default: /home/user/.local/state
-                                  /qq/low_cpu_check.json]
-  -h, --help                      Show this message and exit.
-```
-
-### Setting up the cron job
-
-Open your crontab using `crontab -e` and add the following lines, replacing `<your-username>` with your actual username and the path to `low-cpu-check` with the actual path on your system:
-
-```bash
-SHELL=/bin/bash
-BASH_ENV=/home/<your-username>/.bashrc
-
-0 * * * * resurrect_kerberos && /path/to/low-cpu-check -s meta
-```
-
-This runs the check at the start of every hour for jobs on the Metacentrum Grid. Use `-s` several times to check jobs on more servers (e.g., `-s robox -s sokar -s meta`).
-
-Cron runs commands with a minimal environment that usually does not include `uv` or the batch system commands. Setting `SHELL` and `BASH_ENV` makes cron load your `.bashrc` before running the command.
-
-Querying the batch system on Metacentrum-family clusters requires a valid Kerberos ticket, which cron jobs do not have. To get one, install [Keep Kerberos Alive](https://github.com/VachaLab/keep_kerberos_alive) and call `resurrect_kerberos` before the script, as in the example above. The installer adds `resurrect_kerberos` to your `.bashrc`, so it is available once cron loads the file.
-
-If your `.bashrc` exits early for non-interactive shells (for example with `[[ $- != *i* ]] && return`), make sure that your `PATH` is set and Keep Kerberos Alive is loaded before that line.
+See the [Python API documentation](https://qq.readthedocs.io/en/stable/qq_lib.html) for details on available modules, classes, and functions. The [source code of the official qq scripts](https://github.com/VachaLab/qq/tree/main/src/qq_scripts) shows more complex uses of `qq_lib`.

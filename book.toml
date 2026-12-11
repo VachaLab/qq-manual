@@ -2,7 +2,7 @@
 authors = ["Ladislav Bartos"]
 language = "en"
 src = "src"
-title = "qq manual v0.14"
+title = "qq manual v0.15"
 description = "Manual for qq"
 
 # the installation pages used to be in the root directory

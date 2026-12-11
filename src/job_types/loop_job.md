@@ -16,6 +16,8 @@ Each loop job consists of multiple cycles. Every cycle is a separate job from th
 
 You can control the starting cycle using the `loop-start` submission option (defaults to 1). To set the final cycle, use the `loop-end` option. The cycle specified as `loop-end` will be the last one executed.
 
+Each cycle has the cycle number appended to the [job name](../commands/qq_submit.md#job-name). A loop job submitted from `run_script.sh` runs as `run_script+0001.sh`, `run_script+0002.sh`, and so on, while a loop job submitted with `--name equil` runs as `equil+0001`, `equil+0002`, and so on. The runtime files of each cycle are named accordingly. The job name does not affect the names of archived files, which are set by the `archive-format` option described below.
+
 ## Archive directory
 
 Each loop job creates an archive directory inside the input directory. This directory is **not** copied to the job's working directory, so it can safely hold large amounts of data. In loop jobs, the archive serves two main purposes:
@@ -56,6 +58,8 @@ If the current cycle of the loop job corresponds to `loop-end`, no resubmission 
 ## Extending a loop job
 
 Sometimes, after a job completes _N_ cycles, you may realize you need _M_ more. To extend the job, simply submit it again from the same input directory with `loop-end` set to _N + M_, either on the command line or in the submission script.
+
+The extended job must have the same [name](../commands/qq_submit.md#job-name) as the previous cycles, otherwise `qq submit` refuses to submit it. If you submitted the job with `--name`, you have to use the same `--name` again. Setting the name with the `# qq name` directive in the script avoids this problem, since the name is then the same in every submission.
 
 > [!TIP]
 > You do not need to [delete any runtime files](standard_job.md#submitting-the-next-job) from the previous cycle — and you probably shouldn't. `qq submit` can detect that you are extending an existing loop job and will handle the continuation correctly. This has the added benefit that the runtime files from the Nth cycle will be properly archived.

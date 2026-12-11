@@ -2,6 +2,8 @@
 
 qq uses four types of runtime files, each with one of the following extensions: `.qqinfo`, `.out`, `.err`, and `.qqout`.
 
+All runtime files of a job are named after the job. By default, the job is named after the submitted script, so a job submitted from `run_script.sh` creates `run_script.qqinfo`, `run_script.out`, and so on. You can choose a different [job name](commands/qq_submit.md#job-name) when submitting the job.
+
 > [!NOTE]
 > Since qq v0.14, `.out` and `.err` files count as qq runtime files only if a `.qqinfo` or `.qqout` file with the same name (apart from the extension) exists in the same directory. Other `.out` and `.err` files are left alone by qq commands such as [qq clear](commands/qq_clear.md), because other programs use these extensions for their own output.
 

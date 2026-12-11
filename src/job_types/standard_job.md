@@ -6,7 +6,7 @@ A standard job is the default qq job type. This section describes the full lifec
 
 Submitting a qq job is done using [`qq submit`](../commands/qq_submit.md).
 
-`qq submit` submits the job to the batch system and generates a qq info file containing metadata and details about the job. This info file is named after the submitted script, has the `.qqinfo` extension, and is located in the input directory (often also called the submission or, somewhat confusingly, job directory).
+`qq submit` submits the job to the batch system and generates a qq info file containing metadata and details about the job. This info file is named after the job (by default, after the submitted script; read more about [job names](../commands/qq_submit.md#job-name)), has the `.qqinfo` extension, and is located in the input directory (often also called the submission or, somewhat confusingly, job directory).
 
 Once submitted, the batch system takes over, finding a suitable place and time to execute your job. As a user, you don't need to do anything else except wait for the job to run.
 
@@ -29,7 +29,7 @@ After preparing the working directory, the submitted script is executed using ba
 
 The script should exit with code 0 if everything ran successfully, or a non-zero code to indicate an error. The exit code is passed back to qq, which sets the appropriate job state (`finished` for 0, `failed` for anything else).
 
-Standard output from your script is saved to a file named after your script with the `.out` extension. Standard error output is stored in a similar file with the `.err` extension.
+Standard output from your script is saved to a file named after the job with the `.out` extension. Standard error output is stored in a similar file with the `.err` extension.
 
 ## 4. Finalizing execution
 
@@ -43,7 +43,7 @@ By default, if the script finished successfully (exit code 0), all files from th
 
 If the job failed (exit code other than 0), the working directory is left intact on the execution machine for inspection (you can open it using [`qq go`](../commands/qq_go.md), download it using [`qq sync`](../commands/qq_sync.md), or delete it using [`qq wipe`](../commands/qq_wipe.md)). Only the [qq runtime files](../runtime_files.md) with file extensions `.err` and `.out` are copied to the input directory so you can easily check what exactly went wrong during the execution. Finally, the job state is set to `failed`.
 
-Regardless of the result, qq creates an output file (named after your script with the `.qqout` extension) in the input directory. This file contains basic information about what qq did and when the job finished. Depending on the batch system, this file may appear either after job completion (PBS) or immediately after the job starts being executed (Slurm).
+Regardless of the result, qq creates an output file (named after the job with the `.qqout` extension) in the input directory. This file contains basic information about what qq did and when the job finished. Depending on the batch system, this file may appear either after job completion (PBS) or immediately after the job starts being executed (Slurm).
 
 > [!NOTE]
 > The decision not to copy data from failed runs back to the input directory is a deliberate part of qq's design philosophy. It prevents temporary or partially written files from polluting the input directory and ensures you can rerun the job cleanly after fixing the issue. In some cases, your script may even modify input files during execution and copying them back after a failure would overwrite data necessary for rerun. If you need anything from a failed run, you can copy selected files — or the entire working directory — using [`qq sync`](../commands/qq_sync.md). 

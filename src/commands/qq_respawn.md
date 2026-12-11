@@ -35,6 +35,8 @@ qq respawn [OPTIONS] JOB_ID...
 
 If no `JOB_ID` and no directory are provided, `qq respawn` searches for qq jobs in the current directory. If multiple suitable jobs are found, `qq respawn` respawns each one in turn.
 
+The respawned job keeps the name of the original job, including a [custom name](qq_submit.md#job-name) set with `--name`.
+
 #### Options
 
 - `-d`, `--dir` — One or more directories to search for qq jobs in. Supports globs.
